@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI SQL Agent - Chat with Your Database</title>
+    <link rel="stylesheet" href="./css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-robot"></i>
+                    <span>AI SQL Agent</span>
+                </div>
+            </div>
+
+            <div class="status-card">
+                <div class="status-item">
+                    <span class="status-label">Database</span>
+                    <span class="status-value" id="statusDb">Not Connected</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Tables</span>
+                    <span class="status-value" id="statusTables">0</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Model</span>
+                    <span class="status-value" id="statusModel">Loading...</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <button class="nav-btn active" data-tab="chat">
+                    <i class="fas fa-comments"></i>
+                    <span>Chat</span>
+                </button>
+                <button class="nav-btn" data-tab="tables">
+                    <i class="fas fa-table"></i>
+                    <span>Tables</span>
+                </button>
+                <button class="nav-btn" data-tab="databases">
+                    <i class="fas fa-database"></i>
+                    <span>Databases</span>
+                </button>
+                <button class="nav-btn" data-tab="backups">
+                    <i class="fas fa-backup"></i>
+                    <span>Backups</span>
+                </button>
+                <button class="nav-btn" data-tab="settings">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </button>
+            </nav>
+
+            <button class="clear-btn" onclick="clearAllData()">
+                <i class="fas fa-trash"></i>
+                Clear All Data
+            </button>
+
+            <div class="sidebar-footer">
+                <p>Powered by <strong style="color: #ff4444;">Hitech Technologies</strong></p>
+                <small>v1.0.0</small>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Chat Tab -->
+            <section class="tab-content active" id="chat-tab">
+                <div class="chat-container">
+                    <div class="hero-section" id="heroSection">
+                        <h1>Chat with Your Database</h1>
+                        <p>Ask questions in English, get SQL results instantly</p>
+                        
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-icon"><i class="fas fa-database"></i></div>
+                                <div class="stat-info">
+                                    <div class="stat-label">Database</div>
+                                    <div class="stat-value" id="statsDb">None</div>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon"><i class="fas fa-table"></i></div>
+                                <div class="stat-info">
+                                    <div class="stat-label">Tables</div>
+                                    <div class="stat-value" id="statsTables">0</div>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon"><i class="fas fa-comment-dots"></i></div>
+                                <div class="stat-info">
+                                    <div class="stat-label">Queries</div>
+                                    <div class="stat-value" id="statsQueries">0</div>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon"><i class="fas fa-comments"></i></div>
+                                <div class="stat-info">
+                                    <div class="stat-label">Messages</div>
+                                    <div class="stat-value" id="statsMessages">0</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="upload-placeholder">
+                            <i class="fas fa-arrow-up"></i>
+                            <p>Upload a database to get started</p>
+                        </div>
+                    </div>
+
+                    <div class="messages-container" id="messagesContainer" style="display:none;"></div>
+
+                    <div class="input-area">
+                        <form class="chat-form" onsubmit="sendQuery(event)">
+                            <input
+                                type="text"
+                                class="chat-input"
+                                id="chatInput"
+                                placeholder="Ask a question... (Ctrl+K to focus)"
+                                autocomplete="off"
+                            >
+                            <button type="submit" class="send-btn" id="sendBtn">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </form>
+                        <div class="input-help">
+                            <small>💡 Example: "Show me all customers" or "Count employees by department"</small>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tables Tab -->
+            <section class="tab-content" id="tables-tab">
+                <div class="page-header">
+                    <h2>Database Tables</h2>
+                    <p>View and explore tables in your database</p>
+                </div>
+                <div class="tables-grid" id="tablesGrid">
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>No database selected</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Databases Tab -->
+            <section class="tab-content" id="databases-tab">
+                <div class="page-header">
+                    <h2>Database Management</h2>
+                    <p>Upload and manage your databases</p>
+                </div>
+                
+                <div class="upload-area">
+                    <input type="file" id="fileInput" accept=".db,.sqlite,.sqlite3" hidden>
+                    <div class="upload-box" onclick="document.getElementById('fileInput').click()">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <h3>Drop your database here</h3>
+                        <p>or click to browse</p>
+                        <small>Supports .db, .sqlite, .sqlite3 files</small>
+                    </div>
+                </div>
+
+                <div class="databases-list">
+                    <h3>Available Databases</h3>
+                    <div id="databasesList" class="list-container">
+                        <div class="empty-state"><p>No databases yet</p></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Backups Tab -->
+            <section class="tab-content" id="backups-tab">
+                <div class="page-header">
+                    <h2>Backups & Recovery</h2>
+                    <p>Create and manage database backups</p>
+                </div>
+
+                <div class="backup-actions">
+                    <button class="btn btn-primary" onclick="createBackup()">
+                        <i class="fas fa-plus"></i> Create Backup
+                    </button>
+                    <button class="btn btn-secondary" onclick="downloadDatabase()">
+                        <i class="fas fa-download"></i> Download Database
+                    </button>
+                </div>
+
+                <div class="backups-list">
+                    <h3>Backup History</h3>
+                    <div id="backupsList" class="list-container">
+                        <div class="empty-state"><p>No backups yet</p></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings Tab -->
+            <section class="tab-content" id="settings-tab">
+                <div class="page-header">
+                    <h2>Settings</h2>
+                    <p>Configuration and preferences</p>
+                </div>
+
+                <div class="settings-container">
+                    <div class="settings-group">
+                        <h3>API Configuration</h3>
+                        <div class="setting-item">
+                            <label>API Base URL</label>
+                            <input type="text" id="settingApiUrl" readonly class="setting-input-readonly">
+                        </div>
+                        <div class="setting-item">
+                            <label>Model</label>
+                            <input type="text" id="settingModel" readonly class="setting-input-readonly">
+                        </div>
+                    </div>
+
+                    <div class="settings-group">
+                        <h3>Activity Logs</h3>
+                        <button class="btn btn-secondary" onclick="loadLogs()">
+                            <i class="fas fa-file-alt"></i> View Logs
+                        </button>
+                        <div id="logsList" class="logs-container" style="display:none; margin-top:1rem;"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div class="toast" id="toast"></div>
+    <div class="spinner" id="spinner" style="display:none;">
+        <div class="spinner-inner"></div>
+        <p id="spinnerText">Processing...</p>
+    </div>
+
+    <script src="./js/config.js"></script>
+    <script src="./js/script.js"></script>
+</body>
+</html>

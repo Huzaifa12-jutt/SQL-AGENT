@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - AI SQL Agent</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        /* ============================================================
+           RESET & BASE
+           ============================================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #0a0a0f;
+            background-image:
+                radial-gradient(ellipse at 50% 0%, rgba(18, 18, 40, 0.8) 0%, transparent 70%),
+                radial-gradient(ellipse at 80% 50%, rgba(40, 18, 60, 0.3) 0%, transparent 50%),
+                radial-gradient(ellipse at 20% 50%, rgba(18, 40, 60, 0.3) 0%, transparent 50%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #e2e8f0;
+            padding: 1rem;
+        }
+
+        /* ============================================================
+           LOGIN CONTAINER
+           ============================================================ */
+        .login-container {
+            width: 100%;
+            max-width: 440px;
+        }
+
+        .login-box {
+            background: rgba(16, 16, 30, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 24px;
+            padding: 2.5rem 2rem;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        /* ============================================================
+           LOGO & HEADER
+           ============================================================ */
+        .login-logo {
+            text-align: center;
+            font-size: 56px;
+            margin-bottom: 0.25rem;
+        }
+
+        .login-title {
+            text-align: center;
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea, #764ba2, #f093fb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .login-subtitle {
+            text-align: center;
+            color: #94a3b8;
+            margin-bottom: 1.8rem;
+            font-size: 14px;
+            font-weight: 400;
+        }
+
+        /* ============================================================
+           FORM
+           ============================================================ */
+        .input-group {
+            margin-bottom: 1rem;
+        }
+
+        .input-group label {
+            display: block;
+            color: #94a3b8;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 0.3rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            color: #e2e8f0;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input::placeholder {
+            color: #64748b;
+        }
+
+        .input-group input:focus {
+            border-color: rgba(102, 126, 234, 0.4);
+            box-shadow: 0 0 25px rgba(102, 126, 234, 0.06);
+            background: rgba(255, 255, 255, 0.07);
+        }
+
+        /* ============================================================
+           BUTTONS
+           ============================================================ */
+        .login-btn {
+            width: 100%;
+            padding: 0.8rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .login-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .login-btn:active {
+            transform: scale(0.98);
+        }
+
+        .login-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ============================================================
+           MESSAGES
+           ============================================================ */
+        .login-error {
+            color: #fb7185;
+            font-size: 13px;
+            margin-top: 0.8rem;
+            text-align: center;
+            min-height: 20px;
+        }
+
+        .login-success {
+            color: #34d399;
+            font-size: 13px;
+            margin-top: 0.8rem;
+            text-align: center;
+            min-height: 20px;
+        }
+
+        /* ============================================================
+           TOGGLE LINK
+           ============================================================ */
+        .toggle-mode {
+            text-align: center;
+            margin-top: 1.2rem;
+        }
+
+        .toggle-mode a {
+            color: #94a3b8;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+
+        .toggle-mode a:hover {
+            color: #667eea;
+        }
+
+        .toggle-mode a strong {
+            color: #667eea;
+        }
+
+        .toggle-mode a:hover strong {
+            color: #764ba2;
+        }
+
+        /* ============================================================
+           FOOTER
+           ============================================================ */
+        .login-footer {
+            text-align: center;
+            color: #64748b;
+            font-size: 12px;
+            margin-top: 1.8rem;
+            padding-top: 1.2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .login-footer strong {
+            color: #fb7185;
+            font-weight: 700;
+        }
+
+        /* ============================================================
+           DIVIDER
+           ============================================================ */
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 1rem 0;
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .divider::before {
+            margin-right: 1rem;
+        }
+        .divider::after {
+            margin-left: 1rem;
+        }
+
+        /* ============================================================
+           DEMO CREDENTIALS
+           ============================================================ */
+        .demo-credentials {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 0.8rem 1rem;
+            margin-top: 0.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .demo-credentials p {
+            color: #94a3b8;
+            font-size: 12px;
+            margin: 0;
+        }
+
+        .demo-credentials code {
+            color: #667eea;
+            font-size: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        /* ============================================================
+           RESPONSIVE
+           ============================================================ */
+        @media (max-width: 480px) {
+            .login-box {
+                padding: 1.8rem 1.2rem;
+            }
+            .login-title {
+                font-size: 24px;
+            }
+            .login-logo {
+                font-size: 44px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-container">
+        <div class="login-box">
+
+            <!-- LOGO -->
+            <div class="login-logo">⚡</div>
+
+            <!-- TITLE -->
+            <div class="login-title">AI SQL Agent</div>
+            <p class="login-subtitle" id="formTitle">Chat with Your Database</p>
+
+            <!-- ============================================================
+            FORM
+            ============================================================ -->
+            <form id="loginForm" onsubmit="handleSubmit(event)">
+
+                <!-- LOGIN FIELDS -->
+                <div id="loginFields">
+                    <div class="input-group">
+                        <label><i class="fas fa-envelope"></i> Email</label>
+                        <input
+                            type="email"
+                            id="loginEmail"
+                            placeholder="Enter your email"
+                            value="admin@hitech.com"
+                            required
+                        />
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fas fa-lock"></i> Password</label>
+                        <input
+                            type="password"
+                            id="loginPassword"
+                            placeholder="Enter your password"
+                            value="admin123"
+                            required
+                        />
+                    </div>
+                </div>
+
+                <!-- SIGNUP FIELDS (Hidden by default) -->
+                <div id="signupFields" style="display:none;">
+                    <div class="input-group">
+                        <label><i class="fas fa-user"></i> Full Name</label>
+                        <input
+                            type="text"
+                            id="signupName"
+                            placeholder="Enter your full name"
+                            value=""
+                        />
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fas fa-envelope"></i> Email</label>
+                        <input
+                            type="email"
+                            id="signupEmail"
+                            placeholder="Enter your email"
+                            value=""
+                        />
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fas fa-lock"></i> Password</label>
+                        <input
+                            type="password"
+                            id="signupPassword"
+                            placeholder="Create a password (min 6 chars)"
+                            value=""
+                        />
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fas fa-check-circle"></i> Confirm Password</label>
+                        <input
+                            type="password"
+                            id="signupConfirmPassword"
+                            placeholder="Confirm your password"
+                            value=""
+                        />
+                    </div>
+                </div>
+
+                <!-- SUBMIT BUTTON -->
+                <button type="submit" class="login-btn" id="submitBtn">
+                    <i class="fas fa-sign-in-alt"></i> Sign In
+                </button>
+
+                <!-- MESSAGES -->
+                <div id="loginError" class="login-error"></div>
+                <div id="loginSuccess" class="login-success"></div>
+
+                <!-- TOGGLE LINK -->
+                <div class="toggle-mode">
+                    <a id="toggleLink" onclick="toggleMode()">
+                        Don't have an account? <strong>Sign Up</strong>
+                    </a>
+                </div>
+
+                <!-- DIVIDER -->
+                <div class="divider">or</div>
+
+                <!-- DEMO CREDENTIALS -->
+                <div class="demo-credentials">
+                    <p>
+                        <i class="fas fa-info-circle"></i>
+                        Demo: <code>admin@hitech.com</code> / <code>admin123</code>
+                    </p>
+                </div>
+
+            </form>
+
+            <!-- ============================================================
+            FOOTER
+            ============================================================ -->
+            <div class="login-footer">
+                ⚡ Powered by <strong>Hitech Technologies</strong>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // STATE
+        // ============================================================
+        let isLoginMode = true;
+
+        // ============================================================
+        // TOGGLE BETWEEN LOGIN & SIGNUP
+        // ============================================================
+        function toggleMode() {
+            isLoginMode = !isLoginMode;
+
+            const loginFields = document.getElementById('loginFields');
+            const signupFields = document.getElementById('signupFields');
+            const submitBtn = document.getElementById('submitBtn');
+            const formTitle = document.getElementById('formTitle');
+            const toggleLink = document.getElementById('toggleLink');
+            const errorEl = document.getElementById('loginError');
+            const successEl = document.getElementById('loginSuccess');
+
+            // Clear messages
+            errorEl.textContent = '';
+            successEl.textContent = '';
+
+            if (isLoginMode) {
+                // Show Login
+                loginFields.style.display = 'block';
+                signupFields.style.display = 'none';
+                submitBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Sign In';
+                formTitle.textContent = 'Chat with Your Database';
+                toggleLink.innerHTML = 'Don\'t have an account? <strong>Sign Up</strong>';
+            } else {
+                // Show Signup
+                loginFields.style.display = 'none';
+                signupFields.style.display = 'block';
+                submitBtn.innerHTML = '<i class="fas fa-user-plus"></i> Create Account';
+                formTitle.textContent = 'Create Your Account';
+                toggleLink.innerHTML = 'Already have an account? <strong>Sign In</strong>';
+            }
+        }
+
+        // ============================================================
+        // HANDLE FORM SUBMIT
+        // ============================================================
+        function handleSubmit(e) {
+            e.preventDefault();
+
+            const errorEl = document.getElementById('loginError');
+            const successEl = document.getElementById('loginSuccess');
+            const submitBtn = document.getElementById('submitBtn');
+
+            // Clear previous messages
+            errorEl.textContent = '';
+            successEl.textContent = '';
+
+            if (isLoginMode) {
+                // ============================================================
+                // LOGIN MODE
+                // ============================================================
+                const email = document.getElementById('loginEmail').value.trim();
+                const password = document.getElementById('loginPassword').value.trim();
+
+                if (!email || !password) {
+                    errorEl.textContent = '⚠️ Please enter email and password';
+                    return;
+                }
+
+                // Simple validation - check if user exists in localStorage
+                const users = JSON.parse(localStorage.getItem('users') || '[]');
+                const user = users.find(u => u.email === email && u.password === password);
+
+                if (user) {
+                    successEl.textContent = '✅ Login successful! Redirecting...';
+                    submitBtn.disabled = true;
+
+                    // Save session
+                    localStorage.setItem('currentUser', JSON.stringify(user));
+
+                    setTimeout(() => {
+                        window.location.href = './index.html';
+                    }, 1000);
+                } else {
+                    // Check if user exists but password wrong
+                    const userExists = users.find(u => u.email === email);
+                    if (userExists) {
+                        errorEl.textContent = '❌ Incorrect password. Please try again.';
+                    } else {
+                        errorEl.textContent = '❌ User not found. Please sign up first.';
+                    }
+                    submitBtn.disabled = false;
+                }
+
+            } else {
+                // ============================================================
+                // SIGNUP MODE
+                // ============================================================
+                const name = document.getElementById('signupName').value.trim();
+                const email = document.getElementById('signupEmail').value.trim();
+                const password = document.getElementById('signupPassword').value;
+                const confirmPassword = document.getElementById('signupConfirmPassword').value;
+
+                // Validation
+                if (!name || !email || !password || !confirmPassword) {
+                    errorEl.textContent = '⚠️ Please fill all fields';
+                    return;
+                }
+
+                if (password.length < 6) {
+                    errorEl.textContent = '⚠️ Password must be at least 6 characters';
+                    return;
+                }
+
+                if (password !== confirmPassword) {
+                    errorEl.textContent = '⚠️ Passwords do not match';
+                    return;
+                }
+
+                // Check if user already exists
+                const users = JSON.parse(localStorage.getItem('users') || '[]');
+                const userExists = users.find(u => u.email === email);
+
+                if (userExists) {
+                    errorEl.textContent = '❌ User already exists with this email';
+                    return;
+                }
+
+                // Save new user
+                const newUser = { name, email, password, created: new Date().toISOString() };
+                users.push(newUser);
+                localStorage.setItem('users', JSON.stringify(users));
+
+                successEl.textContent = '✅ Account created successfully! Redirecting to login...';
+                submitBtn.disabled = true;
+
+                setTimeout(() => {
+                    // Switch to login mode
+                    isLoginMode = true;
+                    loginFields.style.display = 'block';
+                    signupFields.style.display = 'none';
+                    submitBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Sign In';
+                    formTitle.textContent = 'Chat with Your Database';
+                    toggleLink.innerHTML = 'Don\'t have an account? <strong>Sign Up</strong>';
+                    document.getElementById('loginEmail').value = email;
+                    document.getElementById('loginPassword').value = password;
+                    successEl.textContent = '✅ Account created! Please login.';
+                    submitBtn.disabled = false;
+                }, 1500);
+            }
+        }
+
+        // ============================================================
+        // KEYBOARD SHORTCUT: Enter to Submit
+        // ============================================================
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                const form = document.getElementById('loginForm');
+                if (form) {
+                    form.dispatchEvent(new Event('submit'));
+                }
+            }
+        });
+
+        // ============================================================
+        // CHECK IF ALREADY LOGGED IN
+        // ============================================================
+        (function checkSession() {
+            const currentUser = localStorage.getItem('currentUser');
+            if (currentUser) {
+                try {
+                    const user = JSON.parse(currentUser);
+                    // Redirect to dashboard if session exists
+                    window.location.href = './index.html';
+                } catch (e) {
+                    // Invalid session, clear it
+                    localStorage.removeItem('currentUser');
+                }
+            }
+        })();
+
+        console.log('✅ Login page loaded successfully!');
+        console.log('📝 Demo credentials: admin@hitech.com / admin123');
+    </script>
+
+</body>
+</html>

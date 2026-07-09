@@ -1,0 +1,35 @@
+{
+  "name": "ai-sql-agent-frontend",
+  "version": "1.0.0",
+  "description": "AI SQL Agent - Chat with your database",
+  "homepage": ".",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python -m http.server 8000",
+    "build": "echo 'Static site - no build needed'",
+    "serve": "npx http-server public -p 8000 -o"
+  },
+  "keywords": [
+    "ai",
+    "sql",
+    "database",
+    "chat",
+    "groq",
+    "frontend"
+  ],
+  "author": "AI SQL Agent Team",
+  "license": "MIT",
+  "browserslist": {
+    "production": [
+      ">0.2%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
+  }
+}

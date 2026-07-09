@@ -1,0 +1,26 @@
+[build]
+  command = "echo 'Static site'"
+  publish = "public"
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/proxy/:splat"
+  status = 200
+
+[context.production.environment]
+  REACT_APP_API_URL = "https://your-backend-url.com"
+
+[context.deploy-preview.environment]
+  REACT_APP_API_URL = "https://your-backend-url.com"
+
+[context.branch-deploy.environment]
+  REACT_APP_API_URL = "https://your-backend-url.com"
+
+# Headers for CORS and security
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "SAMEORIGIN"
+    X-Content-Type-Options = "nosniff"
+    X-XSS-Protection = "1; mode=block"
+    Referrer-Policy = "strict-origin-when-cross-origin"
